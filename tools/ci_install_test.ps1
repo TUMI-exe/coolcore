@@ -72,8 +72,13 @@ Stop-Process -Id $child.Id -Force
 
 # 4. Uninstall
 $uninst = Join-Path $app "unins000.exe"
+Remove-Item (Join-Path $data "last_restore_report.json") -ErrorAction SilentlyContinue
+Get-Process CoolCore -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "Still running before uninstall: PID $($_.Id)" }
 $p = Start-Process $uninst -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG=`"$Out\uninstall.log`"" -Wait -PassThru
-Start-Sleep 3
+# The Inno uninstaller re-launches itself from a temp copy; wait for that copy to finish.
+for ($i = 0; $i -lt 60 -and (Test-Path "$app\CoolCore.exe"); $i++) { Start-Sleep 1 }
+Start-Sleep 2
+if (Test-Path "$Out\uninstall.log") { Write-Host "---- uninstall.log ----"; Get-Content "$Out\uninstall.log" | Write-Host }
 Check "Uninstaller exit code" ($p.ExitCode -eq 0) "exit $($p.ExitCode)"
 Check "Program files removed" (-not (Test-Path "$app\CoolCore.exe"))
 Check "Start menu shortcut removed" (-not (Test-Path $startMenu))
