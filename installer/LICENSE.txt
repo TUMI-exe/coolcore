@@ -1,0 +1,13 @@
+CoolCore
+Copyright (c) Artful Images. All rights reserved.
+
+CoolCore is provided "as is", without warranty of any kind. It only uses
+documented Windows features and records every change it makes so that it can
+be reversed.
+
+Third-party components bundled with CoolCore:
+- Qt for Python (PySide6) - LGPLv3 (https://www.qt.io/licensing)
+- psutil - BSD 3-Clause
+- pywin32 - PSF License
+- Python - PSF License
+- Inter typeface by Rasmus Andersson - SIL Open Font License 1.1

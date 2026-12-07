@@ -1,0 +1,70 @@
+name: Windows build and test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+
+      - name: Automated tests (mocked + real Windows API round-trips on this disposable runner)
+        env:
+          COOLCORE_ALLOW_SYSTEM_TESTS: "1"
+          QT_QPA_PLATFORM: offscreen
+        run: python -m pytest -v -s tests 2>&1 | Tee-Object -FilePath pytest-output.txt
+
+      - name: Build CoolCore.exe (PyInstaller)
+        run: pyinstaller coolcore.spec --noconfirm --clean
+
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+
+      - name: Build CoolCore_Setup.exe
+        run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\CoolCore.iss'
+
+      - name: SHA-256 checksum
+        shell: pwsh
+        run: |
+          $h = (Get-FileHash dist\installer\CoolCore_Setup.exe -Algorithm SHA256).Hash.ToLower()
+          "$h  CoolCore_Setup.exe" | Set-Content -Encoding ascii dist\installer\CoolCore_Setup.exe.sha256
+          $sig = Get-AuthenticodeSignature dist\installer\CoolCore_Setup.exe
+          "Signature status: $($sig.Status) (this build is not code-signed)" | Set-Content dist\installer\SIGNING.txt
+          Get-Content dist\installer\CoolCore_Setup.exe.sha256, dist\installer\SIGNING.txt
+
+      - name: Install / first launch / recovery / uninstall test
+        shell: pwsh
+        run: ./tools/ci_install_test.ps1 -Setup dist\installer\CoolCore_Setup.exe -Out ci-results
+
+      - name: Job summary
+        if: always()
+        shell: pwsh
+        run: |
+          if (Test-Path ci-results\install-test-results.md) { Get-Content ci-results\install-test-results.md >> $env:GITHUB_STEP_SUMMARY }
+          if (Test-Path ci-results\selftest.json) { "``````json" >> $env:GITHUB_STEP_SUMMARY; Get-Content ci-results\selftest.json >> $env:GITHUB_STEP_SUMMARY; "``````" >> $env:GITHUB_STEP_SUMMARY }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CoolCore-Setup-and-test-results
+          path: |
+            dist/installer/
+            ci-results/
+            pytest-output.txt

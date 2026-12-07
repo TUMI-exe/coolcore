@@ -1,0 +1,38 @@
+CoolCore - safety information
+=============================
+
+What this installer does
+- Copies CoolCore into your user Programs folder (no administrator rights).
+- Creates a Start menu shortcut and, if you tick it, a desktop shortcut.
+- Registers CoolCore in Windows "Installed apps" so it can be uninstalled.
+Nothing else: no extra software, no downloads, no autostart, no security settings.
+
+First launch
+- CoolCore opens in Safe Test Mode. It only reads and displays information
+  (CPU, RAM, GPU, temperatures, battery, processes, uptime) and shows
+  recommendations marked "Not applied". No system settings are changed.
+
+When you choose to optimise
+- Every change is shown to you first, with its disadvantages, and needs your
+  approval. CoolCore records the original value, applies the change, checks it,
+  and writes it to a recovery journal so it can be undone, even after a crash.
+- STOP & RESTORE undoes everything CoolCore changed and shows a report.
+- Automatic optimisation is off by default and only works on apps you approve.
+
+CoolCore never
+- deletes personal files or modifies Windows system files
+- disables antivirus, Windows Defender or Windows Update
+- changes BIOS settings, CPU voltage or clocks (no overclocking)
+- installs drivers, cleans the registry or force-clears RAM
+- closes apps automatically or disables essential services
+- interferes with audio drivers or overrides built-in thermal protection
+
+Uninstalling
+- The uninstaller first restores anything CoolCore changed, removes CoolCore's
+  own autostart entry if you enabled it, then removes the program files.
+
+Code signing
+- This build is NOT digitally signed. Windows SmartScreen may show
+  "Windows protected your PC". Check the SHA-256 checksum published with the
+  installer before running it. Do not disable Windows security features to
+  install CoolCore.

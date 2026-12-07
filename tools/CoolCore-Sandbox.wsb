@@ -1,0 +1,17 @@
+<!-- Windows Sandbox configuration for testing CoolCore safely.
+     1. Put CoolCore_Setup.exe (and its .sha256 file) in C:\CoolCoreTest on your PC.
+     2. Double-click this file (needs Windows 10/11 Pro, Enterprise or Education with
+        "Windows Sandbox" turned on in "Turn Windows features on or off").
+     Everything inside the sandbox is deleted when you close it. Networking is off. -->
+<Configuration>
+  <Networking>Disable</Networking>
+  <vGPU>Disable</vGPU>
+  <ClipboardRedirection>Disable</ClipboardRedirection>
+  <MappedFolders>
+    <MappedFolder>
+      <HostFolder>C:\CoolCoreTest</HostFolder>
+      <SandboxFolder>C:\Users\WDAGUtilityAccount\Desktop\CoolCoreTest</SandboxFolder>
+      <ReadOnly>true</ReadOnly>
+    </MappedFolder>
+  </MappedFolders>
+</Configuration>
