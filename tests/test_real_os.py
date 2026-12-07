@@ -20,6 +20,11 @@ from coolcore.processes import ProcessScanner
 def child():
     c = subprocess.Popen([sys.executable, "-c", "import time\nwhile True: time.sleep(0.05)"])
     time.sleep(0.5)
+    # CI runners start processes at Below normal; give the child a normal starting priority.
+    try:
+        psutil.Process(c.pid).nice(winapi.normal_value())
+    except psutil.Error:
+        pass
     yield c
     c.kill()
     c.wait()
