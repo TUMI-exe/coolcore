@@ -22,8 +22,8 @@ Last updated: 7 December 2026 (version 1.1.0).
 
 ## Open items, in order
 
-1. **Uninstall check in CI.** Earlier runs: the silent uninstaller exited 1 and wrote no log. Likely cause: a relative `/LOG=` path, which fails because the uninstaller re-runs from a temp folder. The script now passes an absolute path and prints `uninstall.log`. If it still fails, read that log in the job output.
-2. **RAM target.** The measured RSS after start-up on the Windows runner was **107.2 MB**, which is
+1. **Uninstall check in CI: fixed.** A relative `/LOG=` path made the silent uninstaller exit 1. Run 47819645544 passes every install, recovery and uninstall check.
+2. **RAM target.** The measured RSS after start-up on the Windows runner was **107.5 MB (run 47819645544)**, which is
    over the 100 MB target. Background CPU was 0.01% of total, which meets the target. Options:
    * exclude unused Qt plugins/modules in `coolcore.spec`;
    * defer importing pages, which is already lazy;
