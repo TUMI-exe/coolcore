@@ -8,7 +8,7 @@ from coolcore.config import Settings
 from coolcore.journal import Journal
 from coolcore.optimizer import OptimizerEngine
 from coolcore.storage import Storage
-from tests.mocks import FakeMonitor, MockOps, P, Snap
+from tests.mocks import ABOVE, NORMAL, FakeMonitor, MockOps, P, Snap
 
 
 FG = {"pid": None}
@@ -136,14 +136,14 @@ def test_stop_and_restore_reports_everything(env):
     eng.processes = [P(10, "a.exe", 30), P(11, "b.exe", 30)]
     eng.apply_plans([eng.plan_for(p) for p in eng.processes], "user")
     eng.apply_mode("cooling", eng.plan_mode("cooling"))
-    ops.procs[11]["priority"] = -3        # user changed b.exe afterwards
+    ops.procs[11]["priority"] = ABOVE        # user changed b.exe afterwards
     ops.fail_writes = {"boost"}
     eng.settings.set("optimiser_enabled", True)
     rep = eng.emergency_restore()
     assert eng.settings.get("optimiser_enabled") is False
     assert len(rep.skipped) == 1 and len(rep.failed) == 1
     assert len(rep.restored) == 5
-    assert ops.procs[10]["priority"] == 0 and ops.procs[11]["priority"] == -3
+    assert ops.procs[10]["priority"] == NORMAL and ops.procs[11]["priority"] == ABOVE
     assert eng.mode == "smart"
 
 
@@ -157,6 +157,6 @@ def test_exit_restores_temporary_changes_only(env):
     ref = {"scope": "user", "subkey": "Run", "name": "X"}
     eng.apply_plans([eng.changes.plan_startup(ref, "X", False)], "user")
     eng.shutdown()
-    assert ops.procs[10]["priority"] == 0
+    assert ops.procs[10]["priority"] == NORMAL
     assert "X" in ops.startup                # deliberate startup choice is kept on exit
     assert [e["kind"] for e in eng.journal.active()] == ["startup"]

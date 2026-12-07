@@ -54,6 +54,15 @@ def test_efficiency_mode_roundtrip(tmp_path):
         p = [x for x in ProcessScanner().scan() if x.pid == child.pid][0]
         before = winapi.get_power_throttling(child.pid)
         print("throttling before:", before)
+        import psutil
+        assert before is not None, "GetProcessInformation(ProcessPowerThrottling) failed"
+        pr0 = psutil.Process(child.pid).nice()
+        r = winapi.set_power_throttling(child.pid, 1, 1)
+        print("EcoQoS-only probe:", r, "priority", int(pr0), "->", int(psutil.Process(child.pid).nice()))
+        winapi.set_power_throttling(child.pid, *before)
+        print("after reset:", int(psutil.Process(child.pid).nice()), winapi.get_power_throttling(child.pid))
+        if int(psutil.Process(child.pid).nice()) != int(pr0):
+            psutil.Process(child.pid).nice(pr0)
         cm = ChangeManager(Journal(tmp_path / "j.json"))
         plan = cm.plan_process(p, protected=False)
         rep = cm.apply(plan, "user")

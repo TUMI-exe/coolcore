@@ -29,6 +29,7 @@ jobs:
         env:
           COOLCORE_ALLOW_SYSTEM_TESTS: "1"
           QT_QPA_PLATFORM: offscreen
+          PYTHONIOENCODING: utf-8
         run: python -m pytest -v -s tests 2>&1 | Tee-Object -FilePath pytest-output.txt
 
       - name: Build CoolCore.exe (PyInstaller)

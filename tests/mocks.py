@@ -5,6 +5,10 @@ from coolcore import winapi
 from coolcore.processes import ProcInfo
 
 
+NORMAL = int(winapi.normal_value())
+ABOVE = int(winapi.above_normal_value())
+
+
 class MockOps:
     def __init__(self):
         self.procs = {}          # pid -> {"ctime", "priority", "throttling"}
@@ -17,7 +21,7 @@ class MockOps:
         self.unreadable = set()      # kinds that can't be read
         self.calls = []
 
-    def add_proc(self, pid, ctime=1000.0, priority=0, throttling=(0, 0)):
+    def add_proc(self, pid, ctime=1000.0, priority=NORMAL, throttling=(0, 0)):
         self.procs[pid] = {"ctime": ctime, "priority": priority,
                            "throttling": list(throttling) if throttling is not None else None}
 
@@ -92,7 +96,7 @@ class Snap:
 
 
 def P(pid, name, cpu, ctime=None, **kw):
-    d = dict(pid=pid, name=name, exe=None, cpu=cpu, mem=100 << 20, priority=0, efficiency=None,
+    d = dict(pid=pid, name=name, exe=None, cpu=cpu, mem=100 << 20, priority=NORMAL, efficiency=None,
              create_time=ctime if ctime is not None else 1000.0, essential=False, security=False,
              game=False)
     d.update(kw)

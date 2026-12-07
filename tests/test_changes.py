@@ -2,9 +2,10 @@
 from coolcore import winapi
 from coolcore.changes import ChangeManager
 from coolcore.journal import Journal
-from tests.mocks import MockOps, P
+from tests.mocks import ABOVE, NORMAL, MockOps, P
 
 LOW = int(winapi.low_priority_value(False))
+LOW_IDLE = int(winapi.low_priority_value(True))
 
 
 def make(tmp_path):
@@ -49,7 +50,7 @@ def test_apply_verify_journal_and_restore(tmp_path):
     assert len(Journal(tmp_path / "j.json").active()) == 2
     rep = cm.restore_all()
     assert len(rep.restored) == 2
-    assert ops.procs[10]["priority"] == 0 and ops.procs[10]["throttling"] == [0, 0]
+    assert ops.procs[10]["priority"] == NORMAL and ops.procs[10]["throttling"] == [0, 0]
     assert cm.journal.active() == []
 
 
@@ -59,7 +60,7 @@ def test_failed_write_leaves_nothing_changed(tmp_path):
     ops.fail_writes = {"priority"}
     rep = cm.apply(cm.plan_process(P(10, "chrome.exe", 20), False), "user")
     assert len(rep.failed) == 1 and len(rep.applied) == 1
-    assert ops.procs[10]["priority"] == 0
+    assert ops.procs[10]["priority"] == NORMAL
 
 
 def test_unverifiable_write_is_rolled_back(tmp_path):
@@ -75,7 +76,7 @@ def test_setting_changed_after_review_is_not_applied(tmp_path):
     ops, cm = make(tmp_path)
     ops.add_proc(10)
     plan = cm.plan_process(P(10, "chrome.exe", 20), False)
-    ops.procs[10]["priority"] = 5          # changed by someone else before approval
+    ops.procs[10]["priority"] = LOW_IDLE         # changed by someone else before approval
     rep = cm.apply(plan, "user")
     assert any("changed after you reviewed" in s for s in rep.skipped)
 
@@ -84,9 +85,9 @@ def test_restore_does_not_overwrite_unrelated_changes(tmp_path):
     ops, cm = make(tmp_path)
     ops.add_proc(10)
     cm.apply(cm.plan_process(P(10, "chrome.exe", 20), False), "user")
-    ops.procs[10]["priority"] = -5         # user changed it in Task Manager afterwards
+    ops.procs[10]["priority"] = ABOVE         # user changed it in Task Manager afterwards
     rep = cm.restore_all()
-    assert len(rep.skipped) == 1 and ops.procs[10]["priority"] == -5
+    assert len(rep.skipped) == 1 and ops.procs[10]["priority"] == ABOVE
     assert len(rep.restored) == 1
 
 
@@ -152,8 +153,8 @@ def test_crash_between_journal_and_apply(tmp_path):
     ops.add_proc(10)
     # Simulate a crash: journal entry written, change never applied.
     cm.journal.add("priority", {"pid": 10, "ctime": 1000.0, "name": "x.exe"}, "x.exe: priority",
-                   0, LOW, "user", "g")
+                   NORMAL, LOW, "user", "g")
     j2 = Journal(tmp_path / "j.json")
     assert len(j2.active()) == 1
     rep = ChangeManager(j2, ops).restore_all()
-    assert len(rep.restored) == 1 and ops.procs[10]["priority"] == 0
+    assert len(rep.restored) == 1 and ops.procs[10]["priority"] == NORMAL

@@ -40,11 +40,13 @@ def test_real_apply_verify_restore(tmp_path, child):
     if winapi.IS_WINDOWS and winapi.efficiency_supported():
         assert any(c.kind == "throttling" for c in plan.changes) or plan.notes
     rep = cm.apply(plan, "user")
-    assert rep.applied and not rep.failed, rep.failed
+    print("apply report:", rep.applied, rep.skipped, rep.failed)
+    assert rep.applied and not rep.failed and not rep.skipped, rep
     assert int(psutil.Process(child.pid).nice()) == int(winapi.low_priority_value(False))
     rep = cm.restore_all()
-    assert rep.restored and not rep.failed
-    assert int(psutil.Process(child.pid).nice()) == int(winapi.normal_value())
+    assert rep.restored and not rep.failed, rep
+    assert int(psutil.Process(child.pid).nice()) == int(winapi.normal_value()), (
+        rep, cm.journal.entries)
 
 
 def test_headless_restore_helper(tmp_path, child, monkeypatch):
